@@ -1,0 +1,101 @@
+tier: 2
+device: cuda
+
+sport_classes:
+  - football
+  - basketball
+  - volleyball
+  - tennis
+  - swimming
+  - boxing
+  - gymnastics
+  - athletics
+  - hockey
+  - wrestling
+
+sampler:
+  base_fps: 2.0
+  boost_fps: 4.0
+  max_frames: 120
+  early_stop_confidence: 0.95
+  early_stop_min_frames: 30
+  boost_after_frames: 15
+  boost_if_confidence_below: 0.88
+
+quality_gate:
+  min_blur_variance: 80.0
+  min_brightness: 15.0
+  max_brightness: 240.0
+  min_width: 320
+  min_valid_frames: 12
+  low_quality_ratio_threshold: 0.3
+
+detector:
+  model: yolov8m.pt
+  imgsz: 640
+  conf: 0.3
+  iou: 0.5
+  classes: [0, 32, 38]   # person, sports ball, tennis racket
+
+separator:
+  spectator_top_band_ratio: 0.15
+  player_min_bbox_area_ratio: 0.003
+  use_optical_flow: true
+  flow_min_magnitude: 0.4
+
+zero_shot:
+  enabled: true
+  model: ViT-L-14
+  pretrained: laion2b_s32b_b82k
+  prompt_templates:
+    - "a video of {sport} match"
+    - "a {sport} game in progress"
+    - "professional {sport} competition"
+  use_for_sport: true
+  sport_confidence_threshold: 0.6
+
+scene_embed:
+  enabled: true
+  model: facebook/dinov2-base
+  feature_dim: 768
+
+sport_clf_light:
+  enabled: true
+  backbone: efficientnet_b0
+  weights_path: null
+
+audio:
+  enabled: true
+  backend: yamnet
+  sample_rate: 16000
+
+pose:
+  enabled: true
+  model_complexity: 1
+  min_detection_confidence: 0.5
+
+face:
+  enabled: true
+  backend: insightface
+
+cascade:
+  stage0_enabled: true
+  stage1_enabled: true
+  stage2_enabled: true
+  stage1_confidence_threshold: 0.85
+  stage2_confidence_threshold: 0.80
+
+fusion:
+  use_audio: true
+  use_face: true
+  use_pose: true
+  use_zero_shot: true
+  visual_weight: 1.0
+  audio_weight: 0.5
+  pose_weight: 0.6
+  face_weight: 1.2
+  zero_shot_weight: 0.7
+
+output:
+  uncertain_threshold: 0.55
+  insufficient_data_min_frames: 12

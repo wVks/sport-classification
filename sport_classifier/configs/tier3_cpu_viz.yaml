@@ -1,0 +1,123 @@
+tier: 3
+device: cpu
+
+sport_classes:
+  - football
+  - basketball
+  - volleyball
+  - tennis
+  - swimming
+  - boxing
+  - gymnastics
+  - athletics
+  - hockey
+  - wrestling
+
+# Visualisation profile: do NOT early-stop, sample more densely so the debug
+# video is informative. ~2 fps over the whole clip.
+sampler:
+  base_fps: 2.0
+  boost_fps: 2.0
+  max_frames: 40
+  early_stop_confidence: 1.01      # impossible -> never early stop
+  early_stop_min_frames: 9999
+  boost_after_frames: 1
+  boost_if_confidence_below: 0.0
+
+quality_gate:
+  min_blur_variance: 50.0
+  min_brightness: 15.0
+  max_brightness: 240.0
+  min_width: 240
+  min_valid_frames: 3
+  low_quality_ratio_threshold: 0.3
+
+detector:
+  model: sport_classifier/models_cache/yolov8n.pt
+  imgsz: 480
+  conf: 0.30
+  iou: 0.5
+  classes: [0]
+  tracker: bytetrack.yaml
+  persist: true
+
+separator:
+  w_size: 1.5
+  w_position: 1.0
+  w_motion: 1.5
+  w_field: 2.0
+  w_density: 1.0
+  w_isolation: 0.4
+  bias: -1.5
+  spectator_top_band_ratio: 0.12
+  player_min_bbox_area_ratio: 0.003
+  player_max_bbox_area_ratio: 0.65
+  flow_min_magnitude: 0.4
+  flow_target_magnitude: 2.5
+  enable_field: true
+  field_lower_band_ratio: 0.3
+  field_min_pixel_ratio: 0.06
+  field_dilate_iter: 2
+  density_radius_norm: 0.15
+  density_max_neighbors: 8
+  is_player_threshold: 0.45
+  use_optical_flow: true
+
+zero_shot:
+  enabled: true
+  model: ViT-B-32
+  pretrained: laion2b_s34b_b79k
+  prompt_templates:
+    - "a video of {sport} match"
+    - "a {sport} game in progress"
+    - "professional {sport} competition"
+
+audio:
+  enabled: false
+
+pose:
+  enabled: true
+  model_complexity: 0
+  min_detection_confidence: 0.5
+
+face:
+  enabled: true
+  backend: hf_fairface
+  detector: yunet
+  yunet_model_path: sport_classifier/models_cache/yunet_2023mar.onnx
+  min_face_size: 24
+  youth_age_threshold: 18
+  use_player_crops: true
+  player_upper_body_ratio: 0.45
+  player_crop_min_face_size: 96
+  player_crop_padding: 0.15
+  skip_fullframe_when_players: true
+  min_player_score_for_face: 0.30
+
+cascade:
+  stage0_enabled: true
+  stage1_enabled: true
+  stage2_enabled: false
+  stage1_confidence_threshold: 0.80
+  stage2_confidence_threshold: 0.75
+  use_tracking: true
+  use_field_segmentation: true
+  use_field_crop_for_clip: true
+  target_min_track_score: 0.25
+  pose_on_targets_only: true
+  viz_min_width: 1280   # upscale tiny clips for legible HUD; native if already wider
+
+fusion:
+  use_audio: false
+  use_face: true
+  use_pose: true
+  use_zero_shot: true
+  visual_weight: 1.0
+  audio_weight: 0.5
+  pose_weight: 0.6
+  face_weight: 1.2
+  zero_shot_weight: 0.7
+
+output:
+  uncertain_threshold: 0.50
+  insufficient_data_min_frames: 8
